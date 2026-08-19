@@ -1,0 +1,356 @@
+<html>
+<head>
+ <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>    
+</head>
+<body>
+<script>
+let task=reterieveFromLocalStorage();
+//task.class="taskClass";
+console.log(task);
+    
+let main=document.createElement("div");
+main.id="m";
+document.body.appendChild(main);
+
+let hideShowBtn=document.createElement("button");
+hideShowBtn.id="add1";
+hideShowBtn.innerText="hide task list";
+hideShowBtn.classList="rounded-lg h-10 w-320 bg-pink-500 text-white text-2xl uppercase border border-black-800 ";
+main.appendChild(hideShowBtn);
+hideShowBtn.addEventListener("click",hideAndShow);
+
+let screen1=document.createElement("div")
+screen1.id="m1";
+screen1.classList="w-320 h-300 border border-green-800 bg-sky-50";
+screen1.style.display="block";
+main.appendChild(screen1);
+
+let h=document.createElement("h1");
+h.innerText="TO DO LIST";
+h.classList="underline bg-pink-300 h-15 font-bold text-3xl text-red-800 text-center ";
+screen1.appendChild(h);
+
+let add1=document.createElement("button");
+add1.id="add1";
+add1.innerText="add Item";
+add1.classList="rounded-lg mt-5 ml-10 h-8 w-50 bg-pink-300 text-black-800 border border-black-800";
+screen1.appendChild(add1);
+add1.addEventListener("click",flipScreen);
+
+let mainElementDiv=document.createElement("div");
+mainElementDiv.classList="ml-8 w-135 rounded-md mt-10 border border-black bg-pink-600";
+screen1.appendChild(mainElementDiv);
+
+let searchField=document.createElement("input");
+searchField.placeholder="type here to search";
+searchField.classList="rounded-lg h-8 w-80 m-2 bg-pink-100 text-black-800 border border-black-800";
+mainElementDiv.appendChild(searchField);
+
+let searchBtn=document.createElement("button");
+searchBtn.innerText="search";
+searchBtn.classList="rounded-lg h-8 w-40 m-2 bg-pink-300 text-black-800 border border-black-800";
+mainElementDiv.appendChild(searchBtn);
+searchBtn.addEventListener("click",search);
+
+let elementDiv=document.createElement("div")
+elementDiv.id="d1";
+elementDiv.classList="m-2 w-130 rounded-md border border-green-800 bg-pink-100";
+mainElementDiv.appendChild(elementDiv);
+
+let emptyList=document.createElement("div");
+emptyList.innerText="TASK LIST IS EMPTY";
+emptyList.classList="text-3xl text-red-900";
+elementDiv.appendChild(emptyList);
+
+let screen2=document.createElement("div");
+screen2.id="m2";
+screen2.classList="border border-green-800 h-150 bg-pink-100";
+main.appendChild(screen2);
+screen2.style.display="none";
+
+let taskName=document.createElement("input");
+taskName.id="t1";
+    taskName.placeholder="task name"
+    taskName.classList="ml-120 rounded-md mt-30 h-8 w-80 text-white bg-pink-600 border border-black-600";
+    screen2.appendChild(taskName);
+
+    let taskDescription=document.createElement("input");
+    taskDescription.id="t2";
+    taskDescription.placeholder="task description";
+    taskDescription.classList=" mt-10 ml-110 rounded-md h-8 w-100 text-white bg-pink-600 border border-black-600";
+    screen2.appendChild(taskDescription);
+    
+     let add2=document.createElement("button");
+    add2.id="add2";
+    add2.innerText="add Item";
+    add2.classList=" mt-10 ml-140 h-8 rounded-lg w-40 text-white bg-pink-700 border border-black-600";
+    screen2.appendChild(add2);
+    add2.addEventListener("click",addItems);
+
+    if(task==null){
+        task=[];
+    }
+    else{
+        removeEmptyList();
+        for(let i=task.length-1;i>=0;i--){
+        loadItems(task[i]);
+    }}   
+      
+function addItems(){
+         let forTime=new Date();
+         let newItem=document.createElement("div"); 
+         newItem.id=forTime.getTime();
+         let id=newItem.id;
+         console.log(newItem.id);
+         newItem.classList="rounded-lg bg-pink-200 m-3 border border-green-800 ";
+            if(taskName.value==""){
+                alert("please enter task name");
+                return;
+             }
+            else if(taskDescription.value==""){
+                alert("please enter task description");
+                return;
+            }
+            else{
+            removeEmptyList();
+            let para1=document.createElement("div");
+            para1.innerText=taskName.value +" :";
+            para1.classList="font-bold text-pink-900 underline text-md truncate";
+            let para2=document.createElement("div");
+            para2.innerText=taskDescription.value;
+            para2.classList="ml-20 text-gray-900 line-clamp-2 break-all";
+            let read=document.createElement("button");
+            if(para2.innerText.length>200)
+            {   
+                read.innerText="read more";
+                read.classList="ml-20 text-blue-900 underline";
+                read.addEventListener("click",()=>{
+                    if(read.innerText=="read more"){
+                        para2.classList.add("line-clamp-none");
+                        read.innerText="read less";
+                    }
+                    else{
+                        para2.classList.remove("line-clamp-none").add("line-clamp-2");
+                        read.innerText="read more";
+                    }
+                })
+            }
+            let dateAndTime=document.createElement("div");
+            dateAndTime.innerText=forTime.toLocaleDateString()+"    "+forTime.toLocaleTimeString();
+            dateAndTime.classList="ml-20 mt-5 text-pink-800";
+            let trash=document.createElement("button");
+            trash.innerHTML="🗑️";
+            trash.classList="ml-105";
+            trash.addEventListener("click",del);
+           
+            let edit=document.createElement("button");
+            edit.innerHTML="🖊️";
+            edit.addEventListener("click",change);
+            
+            let done=document.createElement("button");
+            done.innerHTML="✅";
+            done.addEventListener("click",()=>{
+                para1.classList.toggle("line-through");
+                para2.classList.toggle("line-through");
+            })
+            let taskList=({
+                "id":id,
+                "taskName":taskName.value,
+                "taskDescription":taskDescription.value,
+                "dateAndTime":dateAndTime.innerText=forTime.toLocaleDateString()+"    "+forTime.toLocaleTimeString(),
+                "bin":trash,
+                "compleate":done
+            })
+            task.push(taskList);
+            console.log(task);
+            addToLocalStorage(task);
+            function del(){     
+                console.log(newItem.id);
+                let newArray = task.filter((t) => t.id != newItem.id);
+                addToLocalStorage(newArray);      //delete with the help of id doubt;
+                newItem.remove();
+            }
+            function change(){
+                screen1.style.display="none";   
+                screen2.style.display="block";
+                add2.style.display="none";
+                taskName.value=para1.innerText;
+                taskDescription.value=para2.innerText;
+                let editbtn=document.createElement("button");
+                editbtn.innerText="edit";
+                editbtn.classList=" mt-10 ml-140 h-8 rounded-lg w-40 text-white bg-pink-700 border border-black-600";
+                screen2.appendChild(editbtn);
+                editbtn.addEventListener("click",editing);
+               function editing(){
+               screen2.style.display="none";   
+               screen1.style.display="block";  
+               add2.style.display="block";           
+               para1.innerText=taskName.value;              
+               para2.innerText=taskDescription.value;
+               taskName.value="";
+               taskDescription.value="";
+               editbtn.remove();
+               }
+            } 
+
+            newItem.appendChild(para1);
+            newItem.appendChild(para2);
+            newItem.appendChild(read);
+            newItem.appendChild(dateAndTime);
+            newItem.appendChild(trash);
+            newItem.appendChild(edit);
+            newItem.appendChild(done);
+            elementDiv.prepend(newItem);
+            screen2.style.display="none";   
+            screen1.style.display="block";
+            taskName.value="";
+            taskDescription.value="";
+    }
+} 
+function search(){
+    
+    let searchValue = searchField.value;
+    elementDiv.innerText="";
+    if (searchValue == "") {
+    alert("empty search not allowed");
+    return;
+    }
+    else{
+    let searchV=searchValue.toLowerCase().trim();
+    for(i=0;i<task.length;i++){
+        let match=task[i].taskName.toLowerCase().trim();       
+        if(searchV == match ||match.includes(searchV)){
+            console.log("element found");
+            loadItems(task[i]);
+        }
+    }   
+    
+    }
+}
+function addToLocalStorage(tasks){
+    console.log(tasks);
+ let taskString=JSON.stringify(tasks);
+ localStorage.setItem("tasks",taskString);
+}
+function reterieveFromLocalStorage(){
+ let taskString=localStorage.getItem("tasks");
+ let taskArray=JSON.parse(taskString);
+return taskArray;
+}
+function removeEmptyList(){
+    emptyList.remove();
+}   
+function flipScreen(){
+    screen1.style.display="none";
+    screen2.style.display="block";
+    
+    }
+function hideAndShow(){
+    if(screen1.style.display=="block"){
+    screen1.style.display="none";
+    screen2.style.display="block";
+    hideShowBtn.innerText="show task list";
+    }
+    else{
+    screen1.style.display="block";
+    screen2.style.display="none"; 
+    hideShowBtn.innerText="hide task list"; 
+    }
+}
+function loadItems(innertask){
+    console.log(innertask);
+    console.log(innertask.id);
+    let newItem=document.createElement("div"); 
+         newItem.id=innertask.id;
+         newItem.classList="rounded-lg bg-pink-200 m-3 border border-green-800 ";
+
+            
+            let para1=document.createElement("div");
+            para1.innerText=innertask.taskName +" :";
+            para1.classList="font-bold text-pink-900 underline text-md truncate";
+            let para2=document.createElement("div");
+            para2.innerText=innertask.taskDescription;
+            para2.classList="ml-20 text-gray-900 line-clamp-2 break-all";
+            let read=document.createElement("button");
+            if(para2.innerText.length>200)
+            {   
+                read.innerText="read more";
+                read.classList="ml-20 text-blue-900 underline";
+                read.addEventListener("click",()=>{
+                    if(read.innerText=="read more"){
+                        para2.classList.add("line-clamp-none");
+                        read.innerText="read less";
+                    }
+                    else{
+                        para2.classList.remove("line-clamp-none").add("line-clamp-2");
+                        read.innerText="read more";
+                    }
+                })
+            }
+            let dateAndTime=document.createElement("div");
+            dateAndTime.innerText=innertask.dateAndTime;
+            dateAndTime.classList="ml-20 mt-5 text-pink-800";
+            let trash=document.createElement("button");
+            trash.innerHTML="🗑️";
+            trash.classList="ml-105";
+            trash.addEventListener("click",del);
+           
+            let edit=document.createElement("button");
+            edit.innerHTML="🖊️";
+            edit.addEventListener("click",change);
+            
+            let done=document.createElement("button");
+            done.innerHTML="✅";
+            done.addEventListener("click",()=>{
+                para1.classList.toggle("line-through");
+                para2.classList.toggle("line-through");
+            })
+            
+           
+            function del(){           //delete with the help of id doubt;
+                console.log(innertask.id);
+                let newArray = task.filter((t) => t.id != innertask.id);
+                addToLocalStorage(newArray);
+                newItem.remove();
+            }
+            function change(){
+                screen1.style.display="none";   
+                screen2.style.display="block";
+                taskName.value=para1.innerText;
+                taskDescription.value=para2.innerText;
+                let editbtn=document.createElement("button");
+                editbtn.innerText="edit";
+                editbtn.classList=" mt-10 ml-140 h-8 rounded-lg w-40 text-white bg-pink-700 border border-black-600";
+                screen2.appendChild(editbtn);
+                editbtn.addEventListener("click",editing);
+               function editing(){
+               screen2.style.display="none";   
+               screen1.style.display="block";             
+               para1.innerText=taskName.value;              
+               para2.innerText=taskDescription.value;
+               taskName.value="";
+               taskDescription.value="";
+               editbtn.remove();
+               }
+            } 
+
+            newItem.appendChild(para1);
+            newItem.appendChild(para2);
+            newItem.appendChild(read);
+            newItem.appendChild(dateAndTime);
+            newItem.appendChild(trash);
+            newItem.appendChild(edit);
+            newItem.appendChild(done);
+            elementDiv.appendChild(newItem);
+            screen2.style.display="none";   
+            screen1.style.display="block";
+            taskName.value="";
+            taskDescription.value="";
+    }
+  
+
+   
+
+</script>
+</body>
+</html>
